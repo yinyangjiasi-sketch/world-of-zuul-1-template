@@ -42,7 +42,12 @@ class GameTest {
 
     @Test
     void looksAtEmptyAndPopulatedRooms() {
-        String output = play("look\ngo south\nlook\nquit\n");
+        String output = play("look\ngo south\nlook\nquit\n", new Random() {
+            @Override
+            public int nextInt(int bound) {
+                return 1;
+            }
+        });
 
         assertTrue(output.contains("Items here: none"));
         assertTrue(output.contains("- manual (1): A guide to the computing lab"));

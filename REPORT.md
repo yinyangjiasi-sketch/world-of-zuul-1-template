@@ -24,9 +24,15 @@ classDiagram
     class Game {
         -Parser parser
         -Player player
+        -Deque previousRooms
         +Game()
         +play()
         -processCommand(Command command) boolean
+        -createRooms() Room
+        -take(Command command) boolean
+        -drop(Command command) boolean
+        -eat(Command command) boolean
+        -items(Command command) boolean
     }
     class Parser {
         -CommandRegistry commands
@@ -43,6 +49,7 @@ classDiagram
     class Command {
         -String commandWord
         -String secondWord
+        -String thirdWord
         +isUnknown() boolean
         +hasSecondWord() boolean
     }
@@ -60,11 +67,16 @@ classDiagram
         -int weight
     }
     class Player {
+        -String name
         -Room currentRoom
         -List inventory
         -int capacity
+        +getName() String
+        +getCurrentRoom() Room
         +take(String name)
         +drop(String name) boolean
+        +dropAll() int
+        +eatCookie() boolean
     }
     Main ..> Game : creates and starts
     Game --> Parser : reads commands
@@ -76,6 +88,7 @@ classDiagram
     Room --> Room : connects exits
     Room o-- Item : contains
     Player o-- Item : carries
+    Game ..> Random : places magic cookie
 ```
 
 `Main` 创建并启动 `Game`。`Game` 初始化地图和 `Player`，由 `CommandRegistry` 注册命令并分派到处理逻辑。`Parser` 使用同一个注册表验证首个单词，并将命令词及最多两个参数封装为 `Command`。`Room` 负责保存描述、出口和物品，`Item` 保存物品信息，`Player` 负责当前位置、背包和负重检查。
@@ -116,7 +129,9 @@ classDiagram
 | 玩家拾取 | 拾取存在物品且不超重 | 物品从房间移入背包，总重量正确 |
 | 玩家拾取边界 | 拾取不存在物品或会超重的物品 | 操作失败，房间与背包内容均不改变 |
 | 玩家丢弃 | 丢弃背包中存在的物品 | 物品回到当前房间，背包重量相应减少 |
+| `drop all` | 背包有多件物品或为空时执行 | 全部物品回到当前房间；空背包给出提示 |
 | `items` | 查看有物品和空物品清单 | 分别显示房间与背包清单及总重量 |
+| 魔法饼干 | 在可预测的随机位置生成饼干，拾取后执行 `eat cookie`；没有携带时执行该命令 | 饼干消耗且容量增加 5；未携带时提示，饼干不能重复食用 |
 | 原有命令回归 | 执行 `go`、`help`、`quit` 与未知命令 | 保持原有行为 |
 
 ### 已建立的测试基础
@@ -133,4 +148,4 @@ classDiagram
 
 ## Git 开发过程
 
-实现按可独立验证的阶段提交到个人 Fork。提交记录包含构建与基线测试、持续集成配置、命令分派重构、`look`、`back` 和玩家背包功能。每次后续改动完成后都应运行测试、创建独立提交并立即推送，教师可以在仓库的 Commits 页面查看这些记录。
+实现按可独立验证的阶段提交到个人 Fork。提交记录包含构建与基线测试、持续集成配置、命令分派重构、`look`、`back`、玩家身份与批量丢弃、魔法饼干与进食命令。各阶段分别提交并推送，教师可以在仓库的 Commits 页面查看过程记录。
