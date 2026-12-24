@@ -1,0 +1,48 @@
+package cn.edu.whut.sept.zuul;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.util.Scanner;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class GameTest {
+    @Test
+    void displaysRegisteredCommandsAndMovesThroughTheMap() {
+        String output = play("help\ngo south\ngo east\nquit\n");
+
+        assertTrue(output.contains("go  quit  help"));
+        assertTrue(output.contains("You are in a computing lab."));
+        assertTrue(output.contains("You are in the computing admin office."));
+        assertTrue(output.contains("Good bye."));
+    }
+
+    @Test
+    void handlesBadInputWithoutEndingTheGame() {
+        String output = play("\nunknown\ngo\ngo north\nquit now\ngo east\nquit\ngo west\n");
+
+        assertTrue(output.contains("I don't know what you mean..."));
+        assertTrue(output.contains("Go where?"));
+        assertTrue(output.contains("There is no door!"));
+        assertTrue(output.contains("Quit what?"));
+        assertTrue(output.contains("You are in a lecture theater."));
+        assertTrue(output.indexOf("You are outside") == output.lastIndexOf("You are outside"));
+    }
+
+    @Test
+    void exitsWhenInputEnds() {
+        assertTrue(play("").contains("Good bye."));
+        assertFalse(play("quit\nunknown\n").contains("I don't know what you mean..."));
+    }
+
+    static String play(String input) {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (Scanner scanner = new Scanner(input); PrintStream output = new PrintStream(bytes)) {
+            new Game(scanner, output).play();
+        }
+        return bytes.toString();
+    }
+}

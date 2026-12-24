@@ -1,48 +1,54 @@
 package cn.edu.whut.sept.zuul;
 
-import java.util.Set;
 import java.util.HashMap;
+import java.util.Map;
 
-public class Room
-{
-    private String description;
-    private HashMap<String, Room> exits;
+/** 保存房间描述及其各个方向的出口。 */
+public class Room {
+    private final String description;
+    private final Map<String, Room> exits = new HashMap<>();
 
-    public Room(String description)
-    {
+    /**
+     * 创建一个房间。
+     * @param description 与房间位置有关的简短说明
+     */
+    public Room(String description) {
         this.description = description;
-        exits = new HashMap<>();
     }
 
-    public void setExit(String direction, Room neighbor)
-    {
+    /**
+     * 设置指定方向的出口。
+     * @param direction 方向词
+     * @param neighbor 此方向通往的房间
+     */
+    public void setExit(String direction, Room neighbor) {
         exits.put(direction, neighbor);
     }
 
-    public String getShortDescription()
-    {
+    /** @return 房间位置的简短说明 */
+    public String getShortDescription() {
         return description;
     }
 
-    public String getLongDescription()
-    {
+    /** @return 位置说明与可用方向 */
+    public String getLongDescription() {
         return "You are " + description + ".\n" + getExitString();
     }
 
-    private String getExitString()
-    {
-        String returnString = "Exits:";
-        Set<String> keys = exits.keySet();
-        for(String exit : keys) {
-            returnString += " " + exit;
+    private String getExitString() {
+        StringBuilder result = new StringBuilder("Exits:");
+        for (String exit : exits.keySet()) {
+            result.append(' ').append(exit);
         }
-        return returnString;
+        return result.toString();
     }
 
-    public Room getExit(String direction)
-    {
+    /**
+     * 查询指定方向的相邻房间。
+     * @param direction 方向词
+     * @return 相邻房间，没有出口时返回 null
+     */
+    public Room getExit(String direction) {
         return exits.get(direction);
     }
 }
-
-
