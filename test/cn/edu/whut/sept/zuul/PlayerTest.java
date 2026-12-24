@@ -1,0 +1,52 @@
+package cn.edu.whut.sept.zuul;
+
+import java.util.Arrays;
+import java.util.Collections;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class PlayerTest {
+    @Test
+    void acceptsExactLimitAndLeavesOverweightItemInTheRoom() {
+        Room lab = new Room("in the lab");
+        Player player = new Player(lab, 10);
+        Item toolkit = new Item("toolkit", "Repair tools", 9);
+        Item manual = new Item("manual", "Lab guide", 1);
+        Item battery = new Item("battery", "Spare power", 2);
+        lab.addItem(toolkit);
+        lab.addItem(manual);
+        lab.addItem(battery);
+
+        assertEquals(Player.TakeResult.TAKEN, player.take("toolkit"));
+        assertEquals(Player.TakeResult.OVER_CAPACITY, player.take("battery"));
+        assertEquals(Collections.singletonList(toolkit), player.getInventory());
+        assertEquals(Arrays.asList(manual, battery), lab.getItems());
+        assertEquals(Player.TakeResult.TAKEN, player.take("manual"));
+        assertEquals(10, player.getCarriedWeight());
+        assertEquals(Collections.singletonList(battery), lab.getItems());
+    }
+
+    @Test
+    void dropsAnItemInTheCurrentRoomAndHandlesMissingItems() {
+        Room lab = new Room("in the lab");
+        Room entrance = new Room("at the entrance");
+        Player player = new Player(lab, 10);
+        Item manual = new Item("manual", "Lab guide", 1);
+        lab.addItem(manual);
+
+        assertEquals(Player.TakeResult.NOT_FOUND, player.take("battery"));
+        assertEquals(Collections.singletonList(manual), lab.getItems());
+        assertEquals(Player.TakeResult.TAKEN, player.take("manual"));
+        player.moveTo(entrance);
+        assertFalse(player.drop("battery"));
+        assertTrue(player.drop("manual"));
+        assertTrue(lab.getItems().isEmpty());
+        assertTrue(player.getInventory().isEmpty());
+        assertEquals(0, player.getCarriedWeight());
+        assertEquals(Collections.singletonList(manual), entrance.getItems());
+    }
+}

@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /** 保存房间描述、各个方向的出口和房间里的物品。 */
 public class Room {
@@ -39,7 +40,15 @@ public class Room {
      * @param item 要放入的物品
      */
     public void addItem(Item item) {
-        items.add(item);
+        items.add(Objects.requireNonNull(item));
+    }
+
+    /**
+     * 从房间移除指定物品实例。
+     * @param item 已在房间中的物品
+     */
+    void removeItem(Item item) {
+        items.remove(item);
     }
 
     /** @return 按放置顺序排列的只读物品视图 */

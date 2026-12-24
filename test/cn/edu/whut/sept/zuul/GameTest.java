@@ -63,6 +63,22 @@ class GameTest {
         assertTrue(output.contains("There is nowhere to go back to."));
     }
 
+    @Test
+    void takesListsAndDropsItemsAcrossRooms() {
+        String output = play("help\ngo south\ntake toolkit\ntake battery\ntake manual\nitems\n"
+                + "back\ndrop manual\nitems\nquit\n");
+
+        assertTrue(output.contains("go  quit  help  look  back  take  drop  items"));
+        assertTrue(output.contains("Taken: toolkit"));
+        assertTrue(output.contains("Too heavy: battery"));
+        assertTrue(output.contains("Taken: manual"));
+        assertTrue(output.contains("Room items (total weight: 2)"));
+        assertTrue(output.contains("Inventory (weight: 10/10)"));
+        assertTrue(output.contains("Dropped: manual"));
+        assertTrue(output.contains("Room items (total weight: 1)"));
+        assertTrue(output.contains("Inventory (weight: 9/10)"));
+    }
+
     static String play(String input) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (Scanner scanner = new Scanner(input); PrintStream output = new PrintStream(bytes)) {
