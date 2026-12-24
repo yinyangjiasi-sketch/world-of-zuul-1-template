@@ -23,21 +23,22 @@ classDiagram
     }
     class Game {
         -Parser parser
-        -Room currentRoom
+        -Player player
         +Game()
         +play()
         -processCommand(Command command) boolean
     }
     class Parser {
-        -CommandWords commands
+        -CommandRegistry commands
         -Scanner reader
         +getCommand() Command
-        +showCommands()
     }
-    class CommandWords {
-        -String[] validCommands
-        +isCommand(String word) boolean
-        +showAll()
+    class CommandRegistry {
+        -Map handlers
+        +register(String word, handler)
+        +contains(String word) boolean
+        +find(String word) handler
+        +commandList() String
     }
     class Command {
         -String commandWord
@@ -47,28 +48,44 @@ classDiagram
     }
     class Room {
         -String description
-        -HashMap exits
+        -Map exits
+        -List items
         +setExit(String direction, Room neighbor)
         +getExit(String direction) Room
         +getLongDescription() String
     }
+    class Item {
+        -String name
+        -String description
+        -int weight
+    }
+    class Player {
+        -Room currentRoom
+        -List inventory
+        -int capacity
+        +take(String name)
+        +drop(String name) boolean
+    }
     Main ..> Game : creates and starts
     Game --> Parser : reads commands
-    Game --> Room : manages current room
+    Game --> Player : manages player state
     Game ..> Command : dispatches commands
-    Parser --> CommandWords : validates command word
+    Game --> CommandRegistry : registers and dispatches
+    Parser --> CommandRegistry : validates command word
     Parser ..> Command : creates parsed command
     Room --> Room : connects exits
+    Room o-- Item : contains
+    Player o-- Item : carries
 ```
 
-`Main` 创建并启动 `Game`。`Game` 初始化地图、维护当前位置，并在循环中请求 `Parser` 读取命令后分派到帮助、移动或退出逻辑。`Parser` 使用 `CommandWords` 验证首个单词，并将命令词和第二个单词封装为 `Command`。`Room` 负责保存描述及到相邻房间的出口，并生成房间描述。
+`Main` 创建并启动 `Game`。`Game` 初始化地图和 `Player`，由 `CommandRegistry` 注册命令并分派到处理逻辑。`Parser` 使用同一个注册表验证首个单词，并将命令词和第二个单词封装为 `Command`。`Room` 负责保存描述、出口和物品，`Item` 保存物品信息，`Player` 负责当前位置、背包和负重检查。
 
 ### 基线观察
 
 - 有效命令为 `go`、`help` 和 `quit`。解析器只保存前两个输入单词，额外单词不会进入 `Command`。
 - `Room` 使用映射保存出口，房间内部出口数据通过方法访问。
 - 命令执行分派集中在 `Game.processCommand()` 的条件分支中，增加命令需要修改该方法。
-- 仓库没有 Maven 或 Gradle 构建文件，也没有现成的单元测试目录。
+- 原始仓库没有 Maven 或 Gradle 构建文件，也没有现成的单元测试目录。当前版本已补充 Maven 配置和 JUnit 5 测试目录。
 
 ### 基线运行验证
 
@@ -104,4 +121,16 @@ classDiagram
 
 ### 已建立的测试基础
 
-仓库新增 `pom.xml`，沿用 `src` 作为源码目录，并使用 `test` 存放测试，并配置 Java 8 语言级别与 JUnit 5。`RoomTest` 检查出口设置、缺失出口和房间描述，`CommandWordsTest` 检查现有命令识别及未知或空命令处理。安装 Java 8 或更新版本及 Maven 后，可在仓库根目录运行 `mvn test`。使用 Corretto 17 和 Maven 3.9.11 运行 `mvn test`，四项基线测试全部通过。
+仓库新增 `pom.xml`，沿用 `src` 作为源码目录，并使用 `test` 存放测试，配置 Java 8 语言级别与 JUnit 5。`RoomTest` 检查出口设置、缺失出口和房间描述，`GameTest` 检查命令注册、移动、帮助、退出、未知输入、`look`、`back` 和物品交互，`PlayerTest` 检查拾取、丢弃、物品不存在和负重边界。使用 Amazon Corretto 17 和 Maven 3.9.11 运行 `mvn clean test`，10 项测试全部通过。使用 `javadoc -private -Xdoclint:all,-missing` 生成文档也通过。`.github/workflows/java-tests.yml` 会在 GitHub Actions 中执行相同的 Maven 测试。
+
+## 最终实现结果
+
+- `CommandRegistry` 统一提供命令识别、命令帮助和处理器查找，新增命令只需要注册处理器。
+- `Room` 支持任意数量的 `Item`，`look` 显示出口和物品描述。
+- `Game` 用栈保存成功移动前的房间，`back` 可以连续返回，失败移动不会写入历史。
+- `Player` 保存当前位置和背包，默认负重上限为 10。`take` 在验证物品存在和剩余容量后才执行转移，`drop` 将物品放回当前房间，`items` 显示房间物品、背包物品和总重量。
+- 所有源代码文件包含包、类或方法级 Javadoc，持续集成配置会在推送和 Pull Request 时运行测试。
+
+## Git 开发过程
+
+实现按可独立验证的阶段提交到个人 Fork。提交记录包含构建与基线测试、持续集成配置、命令分派重构、`look`、`back` 和玩家背包功能。每次后续改动完成后都应运行测试、创建独立提交并立即推送，教师可以在仓库的 Commits 页面查看这些记录。
