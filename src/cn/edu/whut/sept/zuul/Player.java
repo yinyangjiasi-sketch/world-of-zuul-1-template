@@ -8,6 +8,7 @@ import java.util.Objects;
 
 /** 保存玩家位置、背包和负重上限。 */
 public final class Player {
+    private final String name;
     private final int capacity;
     private final List<Item> inventory = new ArrayList<>();
     private Room currentRoom;
@@ -18,11 +19,30 @@ public final class Player {
      * @param capacity 非负的重量上限
      */
     public Player(Room startingRoom, int capacity) {
+        this("Player", startingRoom, capacity);
+    }
+
+    /**
+     * 创建具有姓名和指定负重上限的玩家。
+     * @param name 玩家姓名
+     * @param startingRoom 起始房间
+     * @param capacity 非负的重量上限
+     */
+    public Player(String name, Room startingRoom, int capacity) {
         if (capacity < 0) {
             throw new IllegalArgumentException("Capacity cannot be negative.");
         }
+        this.name = Objects.requireNonNull(name);
+        if (name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Player name cannot be empty.");
+        }
         this.capacity = capacity;
         moveTo(startingRoom);
+    }
+
+    /** @return 玩家姓名 */
+    public String getName() {
+        return name;
     }
 
     /** @return 玩家当前所在房间 */
@@ -88,6 +108,18 @@ public final class Player {
             }
         }
         return false;
+    }
+
+    /** 将背包中的所有物品放回当前房间。
+     * @return 丢弃的物品数量
+     */
+    int dropAll() {
+        int dropped = inventory.size();
+        for (Item item : new ArrayList<>(inventory)) {
+            currentRoom.addItem(item);
+        }
+        inventory.clear();
+        return dropped;
     }
 
     /** 拾取成功、没有找到物品或超过负重上限。 */

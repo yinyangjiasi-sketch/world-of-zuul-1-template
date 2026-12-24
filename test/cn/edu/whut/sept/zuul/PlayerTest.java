@@ -11,6 +11,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlayerTest {
     @Test
+    void storesPlayerNameAndDropsAllItems() {
+        Room lab = new Room("in the lab");
+        Player player = new Player("Ada", lab, 10);
+        Item manual = new Item("manual", "Lab guide", 1);
+        Item toolkit = new Item("toolkit", "Repair tools", 2);
+        lab.addItem(manual);
+        lab.addItem(toolkit);
+
+        assertEquals("Ada", player.getName());
+        assertEquals(Player.TakeResult.TAKEN, player.take("manual"));
+        assertEquals(Player.TakeResult.TAKEN, player.take("toolkit"));
+        assertEquals(2, player.dropAll());
+        assertTrue(player.getInventory().isEmpty());
+        assertEquals(Arrays.asList(manual, toolkit), lab.getItems());
+        assertEquals(0, player.getCarriedWeight());
+        assertEquals(0, player.dropAll());
+    }
+
+    @Test
     void acceptsExactLimitAndLeavesOverweightItemInTheRoom() {
         Room lab = new Room("in the lab");
         Player player = new Player(lab, 10);
