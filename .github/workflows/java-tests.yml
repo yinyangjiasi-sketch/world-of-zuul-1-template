@@ -15,4 +15,4 @@ jobs:
           distribution: corretto
           java-version: '17'
           cache: maven
-      - run: mvn --batch-mode --no-transfer-progress test
+      - run: mvn --batch-mode --no-transfer-progress verify checkstyle:check javadoc:javadoc

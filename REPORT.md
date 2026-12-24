@@ -136,7 +136,7 @@ classDiagram
 
 ### 已建立的测试基础
 
-仓库新增 `pom.xml`，沿用 `src` 作为源码目录，并使用 `test` 存放测试，配置 Java 8 语言级别与 JUnit 5。`RoomTest` 检查出口设置、缺失出口和房间描述，`GameTest` 检查命令注册、移动、帮助、退出、未知输入、`look`、`back` 和物品交互，`PlayerTest` 检查玩家姓名、拾取、单件和全部丢弃、物品不存在、负重边界及饼干消费。`GameTest` 检查饼干拾取和进食命令。使用 Amazon Corretto 17 和 Maven 3.9.11 运行 `mvn clean test`，14 项测试全部通过。运行 `mvn javadoc:javadoc` 也通过，POM 会检查完整 Javadoc 标签并生成文档。`.github/workflows/java-tests.yml` 会在 GitHub Actions 中执行相同的 Maven 测试。
+仓库新增 `pom.xml`，沿用 `src` 作为源码目录，并使用 `test` 存放测试，配置 Java 8 语言级别与 JUnit 5。`RoomTest` 检查出口设置、缺失出口和房间描述，`GameTest` 检查命令注册、移动、帮助、退出、未知输入、`look`、`back` 和物品交互，`PlayerTest` 检查玩家姓名、拾取、单件和全部丢弃、物品不存在、负重边界及饼干消费。`GameTest` 检查饼干拾取和进食命令。配置 Checkstyle 检查制表符、通配符导入、代码块括号、修饰符顺序和相等方法约定，规则位于 `config/checkstyle/checkstyle.xml`。使用 Amazon Corretto 17 和 Maven 3.9.11 执行 `mvn --batch-mode --no-transfer-progress verify checkstyle:check javadoc:javadoc`，14 项测试全部通过，Checkstyle 报告 0 项违规，Javadoc 生成成功。`.github/workflows/java-tests.yml` 在推送和 Pull Request 时执行同一质量检查命令。
 
 ## 最终实现结果
 
