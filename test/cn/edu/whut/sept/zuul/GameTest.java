@@ -6,6 +6,7 @@ import java.util.Scanner;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -47,6 +48,19 @@ class GameTest {
         assertTrue(output.contains("- toolkit (9): A box of repair tools"));
         assertTrue(output.indexOf("You are in a computing lab.")
                 < output.lastIndexOf("You are in a computing lab."));
+    }
+
+    @Test
+    void stepsBackThroughSuccessfulMovesOnly() {
+        String output = play("go south\ngo east\ngo north\nback\nback\nback\nquit\n");
+        String lab = "You are in a computing lab.";
+        String outside = "You are outside the main entrance of the university.";
+
+        assertTrue(output.contains("There is no door!"));
+        assertTrue(output.indexOf("You are in the computing admin office.") < output.lastIndexOf(lab));
+        assertTrue(output.lastIndexOf(lab) < output.lastIndexOf(outside));
+        assertEquals(2, output.split(outside, -1).length - 1);
+        assertTrue(output.contains("There is nowhere to go back to."));
     }
 
     static String play(String input) {

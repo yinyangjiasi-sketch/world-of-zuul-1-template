@@ -1,6 +1,8 @@
 package cn.edu.whut.sept.zuul;
 
 import java.io.PrintStream;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.Scanner;
 import java.util.function.Predicate;
 
@@ -12,6 +14,7 @@ public class Game {
     private final CommandRegistry commands = new CommandRegistry();
     private final Parser parser;
     private final PrintStream output;
+    private final Deque<Room> previousRooms = new ArrayDeque<>();
     private Room currentRoom;
 
     /** 使用终端输入和输出创建游戏。 */
@@ -31,6 +34,7 @@ public class Game {
         commands.register("quit", this::quit);
         commands.register("help", this::printHelp);
         commands.register("look", this::look);
+        commands.register("back", this::back);
         parser = new Parser(commands, input);
     }
 
@@ -109,7 +113,23 @@ public class Game {
         if (nextRoom == null) {
             output.println("There is no door!");
         } else {
+            previousRooms.push(currentRoom);
             currentRoom = nextRoom;
+            output.println(currentRoom.getLongDescription());
+        }
+        return false;
+    }
+
+    private boolean back(Command command) {
+        if (command.hasSecondWord()) {
+            output.println("Usage: back");
+            return false;
+        }
+        Room previous = previousRooms.pollFirst();
+        if (previous == null) {
+            output.println("There is nowhere to go back to.");
+        } else {
+            currentRoom = previous;
             output.println(currentRoom.getLongDescription());
         }
         return false;
