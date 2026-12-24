@@ -9,7 +9,7 @@ import java.util.Objects;
 /** 保存玩家位置、背包和负重上限。 */
 public final class Player {
     private final String name;
-    private final int capacity;
+    private int capacity;
     private final List<Item> inventory = new ArrayList<>();
     private Room currentRoom;
 
@@ -120,6 +120,24 @@ public final class Player {
         }
         inventory.clear();
         return dropped;
+    }
+
+    /**
+     * 吃掉背包中的魔法饼干，增加负重上限。
+     * @return 找到并吃掉饼干时为 true
+     */
+    boolean eatCookie() {
+        Iterator<Item> items = inventory.iterator();
+        while (items.hasNext()) {
+            Item item = items.next();
+            if (item.getName().equals("cookie")) {
+                int increasedCapacity = Math.addExact(capacity, 5);
+                items.remove();
+                capacity = increasedCapacity;
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 拾取成功、没有找到物品或超过负重上限。 */

@@ -2,6 +2,7 @@ package cn.edu.whut.sept.zuul;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.util.Random;
 import java.util.Scanner;
 
 import org.junit.jupiter.api.Test;
@@ -75,14 +76,43 @@ class GameTest {
         assertTrue(output.contains("Room items (total weight: 2)"));
         assertTrue(output.contains("Inventory (weight: 10/10)"));
         assertTrue(output.contains("Dropped: manual"));
-        assertTrue(output.contains("Room items (total weight: 1)"));
+        assertTrue(output.contains("- manual (1): A guide to the computing lab"));
         assertTrue(output.contains("Inventory (weight: 9/10)"));
     }
 
+    @Test
+    void supportsDroppingAllAndEatingTheRandomlyPlacedCookie() {
+        Random placeCookieInStartRoom = new Random() {
+            @Override
+            public int nextInt(int bound) {
+                return 0;
+            }
+        };
+        String output = play("take cookie\neat cookie\nitems\neat cookie\nquit\n", placeCookieInStartRoom);
+
+        assertTrue(output.contains("Taken: cookie"));
+        assertTrue(output.contains("You ate the magic cookie. Carrying capacity increased to 15."));
+        assertTrue(output.contains("Inventory (weight: 0/15)"));
+        assertTrue(output.contains("You are not carrying a magic cookie."));
+    }
+
+    @Test
+    void dropAllReturnsEveryCarriedItemToTheRoom() {
+        String output = play("go south\ntake toolkit\ntake manual\ndrop all\nitems\nquit\n");
+
+        assertTrue(output.contains("Dropped all 2 item(s)."));
+        assertTrue(output.contains("Inventory (weight: 0/10)"));
+        assertTrue(output.contains("Room items (total weight: 12)"));
+    }
+
     static String play(String input) {
+        return play(input, new Random());
+    }
+
+    static String play(String input, Random random) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (Scanner scanner = new Scanner(input); PrintStream output = new PrintStream(bytes)) {
-            new Game(scanner, output).play();
+            new Game(scanner, output, random).play();
         }
         return bytes.toString();
     }

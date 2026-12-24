@@ -18,7 +18,7 @@ public class Parser {
     }
 
     /**
-     * 从下一行读取命令。为了延续原版规则，只取前两个单词。
+     * 从下一行读取命令词及最多两个参数。
      * @return 解析后的命令，输入结束时返回 null
      */
     public Command getCommand() {
@@ -28,7 +28,8 @@ public class Parser {
         try (Scanner tokenizer = new Scanner(reader.nextLine())) {
             String word = tokenizer.hasNext() ? tokenizer.next() : null;
             String argument = tokenizer.hasNext() ? tokenizer.next() : null;
-            return new Command(commands.contains(word) ? word : null, argument);
+            String secondArgument = tokenizer.hasNext() ? tokenizer.next() : null;
+            return new Command(commands.contains(word) ? word : null, argument, secondArgument);
         }
     }
 }

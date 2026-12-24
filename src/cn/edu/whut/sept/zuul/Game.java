@@ -4,6 +4,7 @@ import java.io.PrintStream;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
+import java.util.Random;
 import java.util.Scanner;
 import java.util.function.Predicate;
 
@@ -18,6 +19,7 @@ public class Game {
     private final PrintStream output;
     private final Deque<Room> previousRooms = new ArrayDeque<>();
     private final Player player;
+    private final Random random;
 
     /** 使用终端输入和输出创建游戏。 */
     public Game() {
@@ -30,7 +32,18 @@ public class Game {
      * @param output 游戏消息的输出位置
      */
     Game(Scanner input, PrintStream output) {
+        this(input, output, new Random());
+    }
+
+    /**
+     * 使用指定随机源创建游戏，便于复现随机物品放置。
+     * @param input 玩家命令来源
+     * @param output 游戏消息的输出位置
+     * @param random 地图物品放置使用的随机源
+     */
+    Game(Scanner input, PrintStream output, Random random) {
         this.output = output;
+        this.random = random;
         player = new Player(createRooms(), DEFAULT_CAPACITY);
         commands.register("go", this::goRoom);
         commands.register("quit", this::quit);
@@ -40,6 +53,7 @@ public class Game {
         commands.register("take", this::take);
         commands.register("drop", this::drop);
         commands.register("items", this::items);
+        commands.register("eat", this::eat);
         parser = new Parser(commands, input);
     }
 
@@ -66,6 +80,9 @@ public class Game {
         lab.addItem(new Item("manual", "A guide to the computing lab", 1));
         lab.addItem(new Item("toolkit", "A box of repair tools", 9));
         lab.addItem(new Item("battery", "A spare power supply", 2));
+        Room[] rooms = {outside, theater, pub, office};
+        rooms[random.nextInt(rooms.length)].addItem(
+                new Item("cookie", "A magic cookie that increases carrying capacity", 1));
         return outside;
     }
 
@@ -209,8 +226,32 @@ public class Game {
             output.println("Usage: drop <item>");
             return false;
         }
+        if (command.hasThirdWord()) {
+            output.println("Usage: drop <item|all>");
+            return false;
+        }
         String item = command.getSecondWord();
+        if ("all".equals(item)) {
+            int count = player.dropAll();
+            output.println(count == 0 ? "Nothing to drop." : "Dropped all " + count + " item(s).");
+            return false;
+        }
         output.println(player.drop(item) ? "Dropped: " + item : "Not carrying: " + item);
+        return false;
+    }
+
+    /** 吃掉背包中的魔法饼干并提升负重上限。
+     * @param command 形式为 eat cookie 的命令
+     * @return 始终为 false，进食不会结束游戏
+     */
+    private boolean eat(Command command) {
+        if (!"cookie".equals(command.getSecondWord()) || command.hasThirdWord()) {
+            output.println("Usage: eat cookie");
+        } else if (player.eatCookie()) {
+            output.println("You ate the magic cookie. Carrying capacity increased to " + player.getCapacity() + ".");
+        } else {
+            output.println("You are not carrying a magic cookie.");
+        }
         return false;
     }
 

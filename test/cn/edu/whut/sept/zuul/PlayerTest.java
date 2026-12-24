@@ -30,6 +30,21 @@ class PlayerTest {
     }
 
     @Test
+    void eatingMagicCookieIncreasesCapacityOnlyOnce() {
+        Room lab = new Room("in the lab");
+        Player player = new Player("Ada", lab, 10);
+        lab.addItem(new Item("cookie", "Magic cookie", 1));
+
+        assertFalse(player.eatCookie());
+        assertEquals(Player.TakeResult.TAKEN, player.take("cookie"));
+        assertTrue(player.eatCookie());
+        assertEquals(15, player.getCapacity());
+        assertEquals(0, player.getCarriedWeight());
+        assertFalse(player.eatCookie());
+        assertEquals(15, player.getCapacity());
+    }
+
+    @Test
     void acceptsExactLimitAndLeavesOverweightItemInTheRoom() {
         Room lab = new Room("in the lab");
         Player player = new Player(lab, 10);

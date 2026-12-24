@@ -78,11 +78,11 @@ classDiagram
     Player o-- Item : carries
 ```
 
-`Main` 创建并启动 `Game`。`Game` 初始化地图和 `Player`，由 `CommandRegistry` 注册命令并分派到处理逻辑。`Parser` 使用同一个注册表验证首个单词，并将命令词和第二个单词封装为 `Command`。`Room` 负责保存描述、出口和物品，`Item` 保存物品信息，`Player` 负责当前位置、背包和负重检查。
+`Main` 创建并启动 `Game`。`Game` 初始化地图和 `Player`，由 `CommandRegistry` 注册命令并分派到处理逻辑。`Parser` 使用同一个注册表验证首个单词，并将命令词及最多两个参数封装为 `Command`。`Room` 负责保存描述、出口和物品，`Item` 保存物品信息，`Player` 负责当前位置、背包和负重检查。
 
 ### 基线观察
 
-- 有效命令为 `go`、`help` 和 `quit`。解析器只保存前两个输入单词，额外单词不会进入 `Command`。
+- 有效命令为 `go`、`help` 和 `quit`。原版解析器只保存前两个输入单词，额外单词不会进入 `Command`。
 - `Room` 使用映射保存出口，房间内部出口数据通过方法访问。
 - 命令执行分派集中在 `Game.processCommand()` 的条件分支中，增加命令需要修改该方法。
 - 原始仓库没有 Maven 或 Gradle 构建文件，也没有现成的单元测试目录。当前版本已补充 Maven 配置和 JUnit 5 测试目录。
@@ -101,7 +101,7 @@ classDiagram
 
 - **房间物品与 `look`**：新增 `Item` 保存物品名称、描述和重量；`Room` 管理房间物品并生成包含出口与物品的描述；`look` 调用房间描述能力。
 - **逐层 `back`**：由 `Game` 保存成功移动前的房间历史。成功的 `go` 才入栈，`back` 弹出并恢复上一房间。
-- **玩家背包与负重**：新增 `Player` 保存当前位置、背包及最大负重，并负责拾取、丢弃和重量检查。`take`、`drop`、`items` 通过玩家和当前房间的公开方法协作。
+- **玩家背包与负重**：新增 `Player` 保存姓名、当前位置、背包及最大负重，并负责拾取、丢弃和重量检查。`take`、`drop`、`items` 通过玩家和当前房间的公开方法协作；`drop all` 将背包物品一次放回当前房间。**魔法饼干**：游戏开始时随机在入口、讲堂、酒吧或办公室之一放置饼干；玩家拾取后执行 `eat cookie` 会消耗饼干并将负重上限增加 5。
 
 物品转移先验证来源和负重，再执行移除与添加，避免超重或物品不存在时出现部分状态变化。初始负重上限设为 10 个重量单位，作为演示与边界测试用的游戏平衡参数，通过 `Player` 构造参数配置，避免将上限写死在拾取逻辑中。测试分别验证总重为 9 时能拾取重量 1 的物品，以及总重为 9 时不能拾取重量 2 的物品。
 
@@ -121,14 +121,14 @@ classDiagram
 
 ### 已建立的测试基础
 
-仓库新增 `pom.xml`，沿用 `src` 作为源码目录，并使用 `test` 存放测试，配置 Java 8 语言级别与 JUnit 5。`RoomTest` 检查出口设置、缺失出口和房间描述，`GameTest` 检查命令注册、移动、帮助、退出、未知输入、`look`、`back` 和物品交互，`PlayerTest` 检查拾取、丢弃、物品不存在和负重边界。使用 Amazon Corretto 17 和 Maven 3.9.11 运行 `mvn clean test`，10 项测试全部通过。运行 `mvn javadoc:javadoc` 也通过，POM 会检查完整 Javadoc 标签并生成文档。`.github/workflows/java-tests.yml` 会在 GitHub Actions 中执行相同的 Maven 测试。
+仓库新增 `pom.xml`，沿用 `src` 作为源码目录，并使用 `test` 存放测试，配置 Java 8 语言级别与 JUnit 5。`RoomTest` 检查出口设置、缺失出口和房间描述，`GameTest` 检查命令注册、移动、帮助、退出、未知输入、`look`、`back` 和物品交互，`PlayerTest` 检查玩家姓名、拾取、单件和全部丢弃、物品不存在、负重边界及饼干消费。`GameTest` 检查饼干拾取和进食命令。使用 Amazon Corretto 17 和 Maven 3.9.11 运行 `mvn clean test`，14 项测试全部通过。运行 `mvn javadoc:javadoc` 也通过，POM 会检查完整 Javadoc 标签并生成文档。`.github/workflows/java-tests.yml` 会在 GitHub Actions 中执行相同的 Maven 测试。
 
 ## 最终实现结果
 
 - `CommandRegistry` 统一提供命令识别、命令帮助和处理器查找，新增命令只需要注册处理器。
 - `Room` 支持任意数量的 `Item`，`look` 显示出口和物品描述。
 - `Game` 用栈保存成功移动前的房间，`back` 可以连续返回，失败移动不会写入历史。
-- `Player` 保存当前位置和背包，默认负重上限为 10。`take` 在验证物品存在和剩余容量后才执行转移，`drop` 将物品放回当前房间，`items` 显示房间物品、背包物品和总重量。
+- `Player` 保存姓名、当前位置和背包，默认负重上限为 10。`take` 在验证物品存在和剩余容量后才执行转移，`drop` 支持丢弃指定物品或全部物品，`items` 显示房间物品、背包物品和总重量。随机出现的魔法饼干被玩家拾取并通过 `eat cookie` 吃掉后，负重上限增加 5，饼干从背包移除且不能重复食用。
 - 所有源代码文件包含包、类或方法级 Javadoc，持续集成配置会在推送和 Pull Request 时运行测试。
 
 ## Git 开发过程
