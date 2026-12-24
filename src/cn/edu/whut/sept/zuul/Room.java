@@ -1,12 +1,16 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-/** 保存房间描述及其各个方向的出口。 */
+/** 保存房间描述、各个方向的出口和房间里的物品。 */
 public class Room {
     private final String description;
     private final Map<String, Room> exits = new HashMap<>();
+    private final List<Item> items = new ArrayList<>();
 
     /**
      * 创建一个房间。
@@ -30,9 +34,30 @@ public class Room {
         return description;
     }
 
-    /** @return 位置说明与可用方向 */
+    /**
+     * 将物品放入房间。
+     * @param item 要放入的物品
+     */
+    public void addItem(Item item) {
+        items.add(item);
+    }
+
+    /** @return 按放置顺序排列的只读物品视图 */
+    public List<Item> getItems() {
+        return Collections.unmodifiableList(items);
+    }
+
+    /** @return 位置说明、可用方向和房间物品 */
     public String getLongDescription() {
-        return "You are " + description + ".\n" + getExitString();
+        StringBuilder result = new StringBuilder("You are ").append(description)
+                .append(".\n").append(getExitString()).append("\nItems here:");
+        if (items.isEmpty()) {
+            result.append(" none");
+        }
+        for (Item item : items) {
+            result.append("\n- ").append(item);
+        }
+        return result.toString();
     }
 
     private String getExitString() {

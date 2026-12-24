@@ -30,6 +30,7 @@ public class Game {
         commands.register("go", this::goRoom);
         commands.register("quit", this::quit);
         commands.register("help", this::printHelp);
+        commands.register("look", this::look);
         parser = new Parser(commands, input);
     }
 
@@ -49,6 +50,9 @@ public class Game {
         lab.setExit("east", office);
         office.setExit("west", lab);
 
+        lab.addItem(new Item("manual", "A guide to the computing lab", 1));
+        lab.addItem(new Item("toolkit", "A box of repair tools", 9));
+        lab.addItem(new Item("battery", "A spare power supply", 2));
         currentRoom = outside;
     }
 
@@ -106,6 +110,15 @@ public class Game {
             output.println("There is no door!");
         } else {
             currentRoom = nextRoom;
+            output.println(currentRoom.getLongDescription());
+        }
+        return false;
+    }
+
+    private boolean look(Command command) {
+        if (command.hasSecondWord()) {
+            output.println("Usage: look");
+        } else {
             output.println(currentRoom.getLongDescription());
         }
         return false;

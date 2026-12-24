@@ -38,6 +38,17 @@ class GameTest {
         assertFalse(play("quit\nunknown\n").contains("I don't know what you mean..."));
     }
 
+    @Test
+    void looksAtEmptyAndPopulatedRooms() {
+        String output = play("look\ngo south\nlook\nquit\n");
+
+        assertTrue(output.contains("Items here: none"));
+        assertTrue(output.contains("- manual (1): A guide to the computing lab"));
+        assertTrue(output.contains("- toolkit (9): A box of repair tools"));
+        assertTrue(output.indexOf("You are in a computing lab.")
+                < output.lastIndexOf("You are in a computing lab."));
+    }
+
     static String play(String input) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (Scanner scanner = new Scanner(input); PrintStream output = new PrintStream(bytes)) {
