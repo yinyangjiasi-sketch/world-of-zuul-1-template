@@ -43,6 +43,10 @@ public class Game {
         parser = new Parser(commands, input);
     }
 
+    /**
+     * 创建五个相连的房间并放置初始物品。
+     * @return 玩家开始游戏时所在的房间
+     */
     private Room createRooms() {
         Room outside = new Room("outside the main entrance of the university");
         Room theater = new Room("in a lecture theater");
@@ -77,6 +81,7 @@ public class Game {
         output.println("Thank you for playing.  Good bye.");
     }
 
+    /** 显示欢迎信息和玩家所在房间的初始描述。 */
     private void printWelcome() {
         output.println();
         output.println("Welcome to the World of Zuul!");
@@ -100,6 +105,11 @@ public class Game {
         return handler.test(command);
     }
 
+    /**
+     * 输出游戏提示和所有已注册的命令。
+     * @param command 已解析的帮助命令
+     * @return 始终为 false，帮助命令不会结束游戏
+     */
     private boolean printHelp(Command command) {
         output.println("You are lost. You are alone. You wander");
         output.println("around at the university.");
@@ -109,6 +119,11 @@ public class Game {
         return false;
     }
 
+    /**
+     * 沿指定出口移动，并把成功移动前的房间保存为返回位置。
+     * @param command 包含方向参数的移动命令
+     * @return 始终为 false，移动不会结束游戏
+     */
     private boolean goRoom(Command command) {
         if (!command.hasSecondWord()) {
             output.println("Go where?");
@@ -125,6 +140,11 @@ public class Game {
         return false;
     }
 
+    /**
+     * 返回最近一次成功移动前所在的房间。
+     * @param command 不应包含参数的返回命令
+     * @return 始终为 false，返回房间不会结束游戏
+     */
     private boolean back(Command command) {
         if (command.hasSecondWord()) {
             output.println("Usage: back");
@@ -140,6 +160,11 @@ public class Game {
         return false;
     }
 
+    /**
+     * 显示当前房间描述、出口和物品。
+     * @param command 不应包含参数的查看命令
+     * @return 始终为 false，查看不会结束游戏
+     */
     private boolean look(Command command) {
         if (command.hasSecondWord()) {
             output.println("Usage: look");
@@ -149,6 +174,11 @@ public class Game {
         return false;
     }
 
+    /**
+     * 尝试拾取当前房间内指定物品。
+     * @param command 包含物品名的拾取命令
+     * @return 始终为 false，拾取不会结束游戏
+     */
     private boolean take(Command command) {
         if (!command.hasSecondWord()) {
             output.println("Usage: take <item>");
@@ -169,6 +199,11 @@ public class Game {
         return false;
     }
 
+    /**
+     * 把背包内指定物品放在当前房间。
+     * @param command 包含物品名的丢弃命令
+     * @return 始终为 false，丢弃不会结束游戏
+     */
     private boolean drop(Command command) {
         if (!command.hasSecondWord()) {
             output.println("Usage: drop <item>");
@@ -179,6 +214,11 @@ public class Game {
         return false;
     }
 
+    /**
+     * 显示当前房间和背包中的物品及其总重量。
+     * @param command 不应包含参数的物品清单命令
+     * @return 始终为 false，查看清单不会结束游戏
+     */
     private boolean items(Command command) {
         if (command.hasSecondWord()) {
             output.println("Usage: items");
@@ -192,6 +232,11 @@ public class Game {
         return false;
     }
 
+    /**
+     * 输出物品清单标题和各项物品。
+     * @param heading 清单标题，包含对应总重量
+     * @param items 要显示的物品
+     */
     private void printItems(String heading, List<Item> items) {
         output.println(heading + ":");
         if (items.isEmpty()) {
@@ -202,6 +247,11 @@ public class Game {
         }
     }
 
+    /**
+     * 检查退出命令参数并确定是否结束游戏。
+     * @param command 已解析的退出命令
+     * @return 命令没有多余参数时为 true
+     */
     private boolean quit(Command command) {
         if (command.hasSecondWord()) {
             output.println("Quit what?");

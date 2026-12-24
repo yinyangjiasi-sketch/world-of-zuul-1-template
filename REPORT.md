@@ -121,7 +121,7 @@ classDiagram
 
 ### 已建立的测试基础
 
-仓库新增 `pom.xml`，沿用 `src` 作为源码目录，并使用 `test` 存放测试，配置 Java 8 语言级别与 JUnit 5。`RoomTest` 检查出口设置、缺失出口和房间描述，`GameTest` 检查命令注册、移动、帮助、退出、未知输入、`look`、`back` 和物品交互，`PlayerTest` 检查拾取、丢弃、物品不存在和负重边界。使用 Amazon Corretto 17 和 Maven 3.9.11 运行 `mvn clean test`，10 项测试全部通过。使用 `javadoc -private -Xdoclint:all,-missing` 生成文档也通过。`.github/workflows/java-tests.yml` 会在 GitHub Actions 中执行相同的 Maven 测试。
+仓库新增 `pom.xml`，沿用 `src` 作为源码目录，并使用 `test` 存放测试，配置 Java 8 语言级别与 JUnit 5。`RoomTest` 检查出口设置、缺失出口和房间描述，`GameTest` 检查命令注册、移动、帮助、退出、未知输入、`look`、`back` 和物品交互，`PlayerTest` 检查拾取、丢弃、物品不存在和负重边界。使用 Amazon Corretto 17 和 Maven 3.9.11 运行 `mvn clean test`，10 项测试全部通过。运行 `mvn javadoc:javadoc` 也通过，POM 会检查完整 Javadoc 标签并生成文档。`.github/workflows/java-tests.yml` 会在 GitHub Actions 中执行相同的 Maven 测试。
 
 ## 最终实现结果
 
